@@ -1,130 +1,217 @@
 :root {
   --primary-color: #1976d2;
+  --primary-color-hover: #1565c0;
   --primary-color-light: #e3f2fd;
-  --background-color: #f0f8ff; 
+  --background-color: #f8fafc;
   --surface-color: #ffffff;
-  --text-color-primary: #212529;
-  --text-color-secondary: #6c757d;
-  --border-color: #dee2e6;
-  --accent-color-1: #e4ecf7;
-  --accent-color-2: #d1e0ee;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --border-light: #f1f5f9;
+  --accent-header: #f1f5f9;
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--background-color);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Page Container (Width set to match user's custom boundary)
+   ========================================================================== */
 .App {
-  font-family: 'Segoe UI', Arial, sans-serif;
+  width: 91%;
+  max-width: 1450px;
   margin: 0 auto;
-  padding: 32px;
-  background: var(--background-color);
-  color: var(--text-color-primary);
-  min-height: 100vh;
+  padding: 32px 0 64px 0;
 }
 
 h1 {
   text-align: center;
-  margin-bottom: 32px;
-  font-size: 2.25rem;
+  margin: 0 0 32px 0;
+  font-size: 2.1rem;
   font-weight: 600;
-  color: var(--text-color-primary);
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
 }
 
+/* ==========================================================================
+   Controls Bar
+   ========================================================================== */
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px; 
+  gap: 18px;
   margin-bottom: 24px;
   align-items: center;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 16px 24px;
-  justify-content: space-between; 
+  border-radius: 10px;
+  padding: 14px 22px;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .controls label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.1rem;
-  font-weight: 500;
+  font-size: 0.94rem;
+  font-weight: 450;
+  color: var(--text-secondary);
 }
 
-.controls input, .controls select {
+.controls input,
+.controls select {
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  padding: 8px 12px;
-  font-size: 1.05rem;
+  padding: 7px 11px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.controls input:focus,
+.controls select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
 }
 
 .controls input[type="range"] {
   width: 120px;
   padding: 0;
   border: none;
-  margin-top: 3px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
 }
 
 .controls input[type="text"] {
-  width: 120px;
+  width: 110px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
 }
 
-.controls button {
-  background: var(--primary-color-light);
-  border: 1px solid var(--accent-color-2);
-  color: var(--primary-color);
+.controls button[title="Randomize seed"] {
+  background: #f1f5f9;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
   border-radius: 6px;
   cursor: pointer;
-  font-size: 1.2em;
-  padding: 4px 10px;
-  transition: background 0.2s, transform 0.1s;
+  font-size: 1rem;
+  padding: 6px 10px;
+  transition: background 0.15s, transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.controls button:hover {
-  background: var(--accent-color-2);
-  transform: scale(1.05);
+.controls button[title="Randomize seed"]:hover {
+  background: #e2e8f0;
+  color: var(--text-primary);
+  transform: scale(1.04);
 }
 
 .language-selector {
-  border: none;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
 }
 
+/* ==========================================================================
+   Export to CSV Button (Redesigned)
+   ========================================================================== */
 .export-btn {
-  padding: 12px 24px; 
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
   background: var(--primary-color);
-  color: white;
+  color: #ffffff;
   border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 5px rgba(25, 118, 210, 0.2);
+  transition: all 0.2s ease;
 }
 
-.export-btn:hover {
-  background: #145a9e;
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+.export-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
+.export-btn:hover:not(:disabled) {
+  background: var(--primary-color-hover);
+  box-shadow: 0 4px 10px rgba(25, 118, 210, 0.3);
+  transform: translateY(-1px);
+}
+
+.export-btn:hover:not(:disabled) svg {
+  transform: translateY(1px);
+}
+
+.export-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.export-btn:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ==========================================================================
+   Book Table (with Sticky Header & Slender Typography)
+   ========================================================================== */
 .book-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   background: var(--surface-color);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
-.book-table th, .book-table td {
+/* Sticky Header on scroll */
+.book-table th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--accent-header);
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
   border-bottom: 1px solid var(--border-color);
-  padding: 14px 16px;
+  padding: 13px 16px;
   text-align: left;
-  font-size: 1rem;
+  letter-spacing: 0.02em;
 }
 
-.book-table th {
-  background: var(--accent-color-1);
-  font-weight: 600;
+.book-table td {
+  border-bottom: 1px solid var(--border-color);
+  padding: 13px 16px;
+  text-align: left;
+  font-size: 0.91rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.45;
 }
 
 .book-table tr:last-child td {
@@ -133,17 +220,39 @@ h1 {
 
 .book-row {
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s ease;
 }
 
 .book-row:hover {
-  background-color: var(--primary-color-light);
+  background-color: #f8fafc;
 }
 
 .book-row.selected {
-  background-color: var(--accent-color-2);
+  background-color: var(--primary-color-light);
 }
 
+.isbn-text {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #475569;
+}
+
+.likes-badge {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  border-radius: 9999px;
+  padding: 2px 9px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   Book Details
+   ========================================================================== */
 .book-details td {
   padding: 0;
 }
@@ -152,46 +261,176 @@ h1 {
   display: flex;
   align-items: flex-start;
   gap: 24px;
-  background: var(--primary-color-light);
-  margin: 16px;
-  padding: 24px;
-  border-radius: 8px;
+  background: #f8fafc;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 20px 24px;
 }
 
 .details-container img {
-  border-radius: 8px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  display: block;
+  flex-shrink: 0;
 }
 
-.details-container .likes-badge {
-  display: inline-block;
-  background: var(--primary-color);
-  color: white;
-  border-radius: 16px;
-  padding: 4px 12px;
-  font-size: 0.9em;
-  margin-bottom: 12px;
-  font-weight: 600;
+.cover-fallback {
+  width: 80px;
+  height: 120px;
+  margin-right: 16px;
+  background: #ffffff;
+  border: 1px dashed var(--border-color);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .details-container ul {
-  padding-left: 20px;
+  padding-left: 18px;
 }
 
+.details-container li {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Side Floating Toast Notification (When Failed to Fetch)
+   ========================================================================== */
+.toast-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #fee2e2;
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  padding: 12px 16px;
+  max-width: 400px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast-icon {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.toast-body strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #991b1b;
+}
+
+.toast-body span {
+  font-size: 0.8rem;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.toast-retry-btn {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toast-retry-btn:hover {
+  background: #dc2626;
+}
+
+.toast-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.toast-close-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Loader
+   ========================================================================== */
+.loader-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 450;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #e2e8f0;
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
 @media (max-width: 1100px) { 
   .controls {
     flex-direction: column;
     align-items: stretch;
   }
   .export-btn {
-    margin-top: 16px;
-    text-align: center;
+    margin-top: 12px;
+    justify-content: center;
   }
 }
 
 @media (max-width: 768px) {
   .App {
-    padding: 16px;
+    padding: 20px 14px;
   }
   .controls label {
     justify-content: space-between;
@@ -204,5 +443,11 @@ h1 {
   }
   .details-container {
     flex-direction: column;
+  }
+  .toast-notification {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+    top: 16px;
   }
 }

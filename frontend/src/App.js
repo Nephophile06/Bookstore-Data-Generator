@@ -11,30 +11,48 @@ function randomSeed() {
   return Math.floor(Math.random() * 10000000).toString();
 }
 
+function useDebounce(value, delay = 300) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 function BookTable({ books, onExpand, expandedIndex }) {
   return (
     <table className="book-table">
       <thead>
         <tr>
-          <th></th>
-          <th>#</th>
-          <th>ISBN</th>
+          <th style={{ width: 36, textAlign: 'center' }}></th>
+          <th style={{ width: 50 }}>#</th>
+          <th style={{ width: 140 }}>ISBN</th>
           <th>Title</th>
           <th>Authors</th>
           <th>Publisher</th>
-          <th>Likes</th>
-          <th>Reviews</th>
+          <th style={{ width: 90 }}>Likes</th>
+          <th style={{ width: 90 }}>Reviews</th>
         </tr>
       </thead>
       <tbody>
         {books.map((book, idx) => (
           <React.Fragment key={book.index}>
-            <tr className={`book-row${expandedIndex === idx ? ' selected' : ''}`} onClick={() => onExpand(idx)}>
-              <td style={{ width: 32, textAlign: 'center' }}>
-                {expandedIndex === idx ? <span style={{ fontSize: '1.2em', color: '#1976d2' }}>&#9650;</span> : <span style={{ fontSize: '1.2em', color: '#888' }}>&#9660;</span>}
+            <tr
+              className={`book-row${expandedIndex === idx ? ' selected' : ''}`}
+              onClick={() => onExpand(idx)}
+            >
+              <td style={{ width: 36, textAlign: 'center' }}>
+                {expandedIndex === idx ? (
+                  <span style={{ fontSize: '1.1em', color: '#1976d2' }}>&#9650;</span>
+                ) : (
+                  <span style={{ fontSize: '1.1em', color: '#888' }}>&#9660;</span>
+                )}
               </td>
               <td>{book.index}</td>
-              <td>{book.isbn}</td>
+              <td><span className="isbn-text">{book.isbn}</span></td>
               <td>{book.title}</td>
               <td>{book.authors.join(', ')}</td>
               <td>{book.publisher}</td>
@@ -43,7 +61,7 @@ function BookTable({ books, onExpand, expandedIndex }) {
             </tr>
             {expandedIndex === idx && (
               <tr className="book-details">
-                <td colSpan={9}>
+                <td colSpan={8}>
                   <BookDetails book={book} />
                 </td>
               </tr>
@@ -57,15 +75,37 @@ function BookTable({ books, onExpand, expandedIndex }) {
 
 function BookDetails({ book }) {
   const [coverUrl, setCoverUrl] = useState('');
+  const [imgError, setImgError] = useState(false);
+
   useEffect(() => {
-    setCoverUrl(`${API_URL}/cover?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.authors[0])}`);
+    setImgError(false);
+    setCoverUrl(`${API_URL}/cover?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.authors[0] || '')}`);
   }, [book]);
+
   return (
     <div className="details-container">
-      <img src={coverUrl} alt="cover" width={80} height={120} style={{ marginRight: 16 }} />
+      {imgError ? (
+        <div className="cover-fallback">
+          <span style={{ fontSize: '2rem' }}>📖</span>
+          <span style={{ fontSize: '0.72rem', color: '#888', marginTop: 4 }}>No Cover</span>
+        </div>
+      ) : (
+        <img
+          src={coverUrl}
+          alt="cover"
+          width={80}
+          height={120}
+          style={{ marginRight: 16 }}
+          onError={() => setImgError(true)}
+        />
+      )}
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: '1.25em', fontWeight: 600, marginBottom: 2 }}>{book.title} <span style={{ color: '#888', fontWeight: 400, fontSize: '0.95em' }}>Paperback</span></div>
-        <div style={{ marginBottom: 2 }}><span style={{ fontStyle: 'italic', fontWeight: 500 }}>by {book.authors[0]}</span></div>
+        <div style={{ fontSize: '1.25em', fontWeight: 600, marginBottom: 2 }}>
+          {book.title} <span style={{ color: '#888', fontWeight: 400, fontSize: '0.95em' }}>Paperback</span>
+        </div>
+        <div style={{ marginBottom: 2 }}>
+          <span style={{ fontStyle: 'italic', fontWeight: 500 }}>by {book.authors[0]}</span>
+        </div>
         <div style={{ color: '#888', fontSize: '0.98em', marginBottom: 8 }}>{book.publisher}</div>
         <div className="likes-badge" style={{ marginBottom: 8 }}>{book.likes} Likes</div>
         <div style={{ fontWeight: 600, marginBottom: 4 }}>Review</div>
@@ -89,7 +129,8 @@ function Controls({
   seed, setSeed,
   avgLikes, setAvgLikes,
   avgReviews, setAvgReviews,
-  onRandomSeed, onExport
+  onRandomSeed, onExport,
+  booksCount
 }) {
   return (
     <div className="controls">
@@ -122,11 +163,31 @@ function Controls({
         />
       </label>
 
-      <button className="export-btn" onClick={onExport}>Export to CSV</button>
+      <button
+        className="export-btn"
+        onClick={onExport}
+        disabled={booksCount === 0}
+        title={booksCount === 0 ? 'No books loaded to export' : 'Export loaded books to CSV'}
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Export to CSV</span>
+      </button>
     </div>
   );
 }
-
 
 function App() {
   const [locales, setLocales] = useState([]);
@@ -138,28 +199,40 @@ function App() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [expandedIndex, setExpandedIndex] = useState(null);
+  const [error, setError] = useState(null);
   const pageSize = 20;
   const loadingRef = useRef(false);
+
+  const debouncedSeed = useDebounce(seed, 300);
+  const debouncedAvgReviews = useDebounce(avgReviews, 300);
 
   const fetchBooks = (pageToFetch, reset = false) => {
     if (loadingRef.current && !reset) return;
     loadingRef.current = true;
+    setError(null);
 
     const controller = new AbortController();
     const signal = controller.signal;
 
-    fetch(`${API_URL}/books?locale=${locale}&seed=${seed}&avgLikes=${avgLikes}&avgReviews=${avgReviews}&page=${pageToFetch}&pageSize=${pageSize}`, { signal })
-      .then(r => r.json())
+    fetch(`${API_URL}/books?locale=${locale}&seed=${debouncedSeed}&avgLikes=${avgLikes}&avgReviews=${debouncedAvgReviews}&page=${pageToFetch}&pageSize=${pageSize}`, { signal })
+      .then(r => {
+        if (!r.ok) {
+          throw new Error(`Server returned status ${r.status}`);
+        }
+        return r.json();
+      })
       .then(data => {
         setBooks(prev => reset ? data.books : [...prev, ...data.books]);
         setHasMore(data.books.length > 0);
         setPage(pageToFetch + 1);
+        setError(null);
         loadingRef.current = false;
       }).catch(err => {
         if (err.name === 'AbortError') {
           console.log('Fetch aborted');
         } else {
           console.error('Fetch error:', err);
+          setError(err.message || 'Failed to connect to backend server');
         }
         loadingRef.current = false;
       });
@@ -168,7 +241,10 @@ function App() {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/locales`).then(r => r.json()).then(setLocales);
+    fetch(`${API_URL}/locales`)
+      .then(r => r.json())
+      .then(setLocales)
+      .catch(err => console.error('Failed to load locales:', err));
   }, []);
 
   useEffect(() => {
@@ -178,14 +254,15 @@ function App() {
     setExpandedIndex(null);
     const cleanup = fetchBooks(1, true);
     return cleanup;
-  }, [locale, seed, avgLikes, avgReviews]);
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale, debouncedSeed, avgLikes, debouncedAvgReviews]);
 
   function handleExpand(idx) {
     setExpandedIndex(expandedIndex === idx ? null : idx);
   }
 
   function handleExportCSV() {
+    if (books.length === 0) return;
     const csv = Papa.unparse(books.map(b => ({
       Index: b.index,
       ISBN: b.isbn,
@@ -199,7 +276,7 @@ function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `books_data_${seed}_${locale}.csv`;
+    a.download = `books_data_${debouncedSeed}_${locale}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -222,13 +299,36 @@ function App() {
         setAvgReviews={setAvgReviews}
         onRandomSeed={() => setSeed(randomSeed())}
         onExport={handleExportCSV}
+        booksCount={books.length}
       />
+
+      {/* Floating Side Toast on error */}
+      {error && (
+        <div className="toast-notification">
+          <span className="toast-icon">⚠️</span>
+          <div className="toast-body">
+            <strong>Failed to fetch</strong>
+            <span>{error}</span>
+          </div>
+          <button className="toast-retry-btn" onClick={() => fetchBooks(page, books.length === 0)}>
+            Retry
+          </button>
+          <button className="toast-close-btn" onClick={() => setError(null)} title="Close">
+            &times;
+          </button>
+        </div>
+      )}
 
       <InfiniteScroll
         dataLength={books.length}
         next={() => fetchBooks(page)}
         hasMore={hasMore}
-        loader={<h4 style={{ textAlign: 'center' }}>Loading...</h4>}
+        loader={
+          <div className="loader-container">
+            <div className="spinner"></div>
+            <span>Loading...</span>
+          </div>
+        }
         scrollThreshold={0.95}
       >
         <BookTable books={books} onExpand={handleExpand} expandedIndex={expandedIndex} />
