@@ -232,7 +232,7 @@ function App() {
           console.log('Fetch aborted');
         } else {
           console.error('Fetch error:', err);
-          setError(err.message || 'Failed to connect to backend server');
+          setError('Failed to fetch');
         }
         loadingRef.current = false;
       });
@@ -276,7 +276,10 @@ function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `books_data_${debouncedSeed}_${locale}.csv`;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+    a.download = `bookstore-data_${timestamp}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -302,18 +305,22 @@ function App() {
         booksCount={books.length}
       />
 
-      {/* Floating Side Toast on error */}
+      {/* Floating Minimal Toast on error */}
       {error && (
-        <div className="toast-notification">
-          <span className="toast-icon">⚠️</span>
-          <div className="toast-body">
-            <strong>Failed to fetch</strong>
-            <span>{error}</span>
-          </div>
-          <button className="toast-retry-btn" onClick={() => fetchBooks(page, books.length === 0)}>
+        <div className="toast-pill" role="alert">
+          <span className="toast-dot"></span>
+          <span className="toast-text">Failed to fetch</span>
+          <button
+            className="toast-retry-btn"
+            onClick={() => fetchBooks(page, books.length === 0)}
+          >
             Retry
           </button>
-          <button className="toast-close-btn" onClick={() => setError(null)} title="Close">
+          <button
+            className="toast-close-btn"
+            onClick={() => setError(null)}
+            title="Dismiss"
+          >
             &times;
           </button>
         </div>
